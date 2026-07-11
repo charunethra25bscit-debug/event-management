@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EverAfter | Wedding Management & URL Generator</title>
+    <style>
+        :root {
+            --primary: #d4a373;
+            --primary-dark: #b88755;
+            --dark: #2f3e46;
+            --light: #fefae0;
+            --bg: #faf9f6;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--dark);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        header {
+            background: var(--white);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+            color: var(--primary);
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            margin-bottom: 25px;
+            font-weight: 400;
+            color: var(--dark);
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: #fdfdfd;
+            font-size: 15px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 14px 30px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        /* URL Display Box */
+        .url-box {
+            background: var(--light);
+            border: 2px dashed var(--primary);
+            padding: 20px;
+            border-radius: 6px;
+            margin-top: 25px;
+            display: none;
+        }
+
+        .url-text {
+            background: var(--white);
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: monospace;
+            word-break: break-all;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        /* Live Loaded Data View */
+        .live-view {
+            background: #eef1f2;
+            border-left: 5px solid var(--primary);
+            padding: 20px;
+            border-radius: 4px;
+            display: none;
+            margin-bottom: 30px;
+        }
+
+        .live-view p {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="logo">EverAfter Event Engine</a>
+    </header>
+
+    <div class="container">
+        
+        <!-- LIVE LINK RENDER PANEL -->
+        <div id="liveViewBox" class="live-view">
+            <h2>✨ Loaded Marriage Event Details</h2>
+            <p><strong>Couple Name:</strong> <span id="viewName"></span></p>
+            <p><strong>Wedding Date:</strong> <span id="viewDate"></span></p>
+            <p><strong>Selected Setting:</strong> <span id="viewVenue"></span></p>
+            <p><strong>Planning Package:</strong> <span id="viewPackage"></span></p>
+            <p><strong>Custom Notes:</strong> <span id="viewNotes"></span></p>
+        </div>
+
+        <!-- CONFIGURATION CREATOR FORM -->
+        <div class="card">
+            <h2>💍 Wedding Data Link Generator</h2>
+            <form id="urlForm" onsubmit="generateEventUrl(event)">
+                <div class="form-group">
+                    <label for="client-name">Couple / Client Name</label>
+                    <input type="text" id="client-name" required placeholder="Emma & Liam">
+                </div>
+
+                <div class="form-group">
+                    <label for="event-date">Wedding Celebration Date</label>
+                    <input type="date" id="event-date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="venue-type">Preferred Wedding Setting</label>
+                    <select id="venue-type">
+                        <option value="Resort Beachside">Resort Beachside</option>
+                        <option value="Grand Royal Ballroom">Grand Royal Ballroom</option>
+                        <option value="Botanical Garden">Botanical Garden</option>
+                        <option value="Historic Manor Estate">Historic Manor Estate</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="package-tier">Management Tier Plan</label>
+                    <select id="package-tier">
+                        <option value="Standard Package (Day-of Coordination)">Standard Package (Day-of Coordination)</option>
+                        <option value="Premium Package (Partial Planning)">Premium Package (Partial Planning)</option>
+                        <option value="Luxury Royal Package (Full Execution)">Luxury Royal Package (Full Execution)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Special Requirements / Theme Instructions</label>
+                    <textarea id="notes" rows="3" placeholder="E.g., Pastel floral theme, seating arrangement for 150 guests..."></textarea>
+                </div>
+
+                <button type="submit" class="btn">Generate Event URL</button>
+            </form>
+
+            <!-- EXPORTED URL OUTPUT PANEL -->
+            <div id="urlResultBox" class="url-box">
+                <label><strong>Your Shareable Event URL:</strong></label>
+                <div id="urlContainer" class="url-text"></div>
+                <button type="button" class="btn" style="background:#2f3e46;" onclick="copyUrlToClipboard()">Copy URL to Clipboard</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // FUNCTION 1: Captures fields, serializes data, and builds dynamic URL parameters [1]
+        function generateEventUrl(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('client-name').value;
+            const date = document.getElementById('event-date').value;
+            const venue = document.getElementById('venue-type').value;
+            const tier = document.getElementById('package-tier').value;
+            const notes = document.getElementById('notes').value;
+
+            // Use URLSearchParams to safe-encode text inputs [1]
+            const queryParams = new URLSearchParams();
+            queryParams.set('couple', name);
+            queryParams.set('date', date);
+            queryParams.set('venue', venue);
+            queryParams.set('package', tier);
+            if(notes) queryParams.set('notes', notes);
+
+            // Construct full path string URL [1]
+            const generatedUrl = window.location.origin + window.location.pathname + '?' + queryParams.toString();
+
+            // Display result panel
+            document.getElementById('urlContainer').innerText = generatedUrl;
+            document.getElementById('urlResultBox').style.display = 'block';
+        }
+
+        // FUNCTION 2: Checks if page was loaded via custom generated data URL parameters [1]
+        function checkForUrlParameters() {
+            const urlParams = new URLSearchParams(window.location.search); // [1]
+
+            // If query contains payload parameters, populate interface display [1]
+            if (urlParams.has('couple')) {
+                document.getElementById('viewName').innerText = urlParams.get('couple');
+                document.getElementById('viewDate').innerText = urlParams.get('date');
+                document.getElementById('viewVenue').innerText = urlParams.get('venue');
+                document.getElementById('viewPackage').innerText = urlParams.get('package');
+                document.getElementById('viewNotes').innerText = urlParams.get('notes') || 'None provided';
+                
+                // Unhide structural data element view panel
+                document.getElementById('liveViewBox').style.display = 'block';
+            }
+        }
+
+        // FUNCTION 3: Copies generated text matrix to computer clipboard buffer
+        function copyUrlToClipboard() {
+            const textToCopy = document.getElementById('urlContainer').innerText;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                alert('Copied to clipboard successfully! Try pasting this URL into a brand new browser tab.');
+            });
+        }
+
+        // Run auto check routine instantly on page file window lifecycle initialize [1]
+        window.onload = checkForUrlParameters;
+    </script>
+</body>
+</html>
